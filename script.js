@@ -5,7 +5,6 @@ const loadingProgress = document.getElementById('loadingProgress');
 
 let scrollY = 0;
 let velocity = 0;
-let animationId = null;
 let sectionHeight = 0;
 let imageContainers = [];
 let imageTitleElements = [];
@@ -193,29 +192,29 @@ function updatePositions() {
     }
 }
 
-function animate() {
-    velocity *= 0.96;
-    if (Math.abs(velocity) < 0.1) {
-        velocity = 0;
-        if (animationId) {
-            cancelAnimationFrame(animationId);
-            animationId = null;
-        }
-        return;
-    }
-    scrollY += velocity;
-    updatePositions();
-    animationId = requestAnimationFrame(animate);
-}
+const AUTO_SCROLL_SPEED = 0.35;
+const AUTO_SCROLL_IDLE_MS = 3000;
+let lastInteractionTime = 0;
 
-function startAnimation() {
-    if (!animationId && Math.abs(velocity) > 0.1) {
-        animationId = requestAnimationFrame(animate);
+function loop() {
+    if (isInitialized && !isDragging) {
+        if (Math.abs(velocity) >= 0.1) {
+            velocity *= 0.96;
+            scrollY += velocity;
+        } else {
+            velocity = 0;
+            if (Date.now() - lastInteractionTime > AUTO_SCROLL_IDLE_MS) {
+                scrollY += AUTO_SCROLL_SPEED;
+            }
+        }
+        updatePositions();
     }
+    requestAnimationFrame(loop);
 }
 
 function handleWheel(e) {
     e.preventDefault();
+    lastInteractionTime = Date.now();
     const delta = e.deltaY;
     wheelAccumulator += delta;
     if (Math.sign(wheelAccumulator) !== Math.sign(delta)) {
@@ -230,21 +229,17 @@ function handleWheel(e) {
     velocity -= finalDelta;
     velocity = Math.max(-25, Math.min(25, velocity));
     wheelAccumulator = 0;
-    startAnimation();
 }
 
 function handleMouseDown(e) {
     isDragging = true;
+    lastInteractionTime = Date.now();
     startY = e.clientY || e.touches[0].clientY;
     startScrollY = scrollY;
     lastMoveY = startY;
     scrollContainer.classList.add('dragging');
     velocity = 0;
     wheelAccumulator = 0;
-    if (animationId) {
-        cancelAnimationFrame(animationId);
-        animationId = null;
-    }
     e.preventDefault();
 }
 
@@ -261,10 +256,9 @@ function handleMouseMove(e) {
 function handleMouseUp() {
     if (!isDragging) return;
     isDragging = false;
+    lastInteractionTime = Date.now();
     scrollContainer.classList.remove('dragging');
-    if (Math.abs(velocity) > 0.3) {
-        startAnimation();
-    } else {
+    if (Math.abs(velocity) <= 0.3) {
         velocity = 0;
     }
 }
@@ -272,16 +266,17 @@ function handleMouseUp() {
 function handleKeyDown(e) {
     if (e.key === 'ArrowDown') {
         e.preventDefault();
+        lastInteractionTime = Date.now();
         velocity += 8;
-        startAnimation();
     } else if (e.key === 'ArrowUp') {
         e.preventDefault();
+        lastInteractionTime = Date.now();
         velocity -= 8;
-        startAnimation();
     }
 }
 
 window.addEventListener('load', init);
+requestAnimationFrame(loop);
 
 const categoryMenu = document.getElementById('categoryMenu');
 const categoryItems = Array.from(categoryMenu.querySelectorAll('.category-item'));
