@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Photo Gallery — Infinite Scroll</title>
+    <meta name="description" content="Galerie photo à défilement infini — Photos de Vitaliy Shevchenko sur Unsplash">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <img src="images/logo.png" alt="Иви" class="logo">
+
+    <nav class="category-menu" id="categoryMenu">
+        <a href="#" class="category-item active">Фильмы</a>
+        <a href="#" class="category-item">Сериалы</a>
+        <a href="#" class="category-item">Мультфильмы</a>
+        <a href="#" class="category-item">Аниме</a>
+        <a href="#" class="category-item">Новинки</a>
+        <a href="#" class="category-item">Скоро в кино</a>
+        <a href="#" class="category-item">Топ-100</a>
+        <a href="#" class="category-item">Избранное</a>
+    </nav>
+
+    <div id="loadingScreen">
+        <div class="loader"></div>
+        <div id="loadingText">LOADING</div>
+        <div id="loadingProgress">0%</div>
+    </div>
+
+    <div class="scroll-container" id="scrollContainer">
+        <div class="image-strip" id="imageStrip">
+        </div>
+    </div>
+
+    <div class="controls-info" onclick="this.style.display='none'">
+        Scroll • Arrows ↑↓ • Drag | Click me to hide
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
